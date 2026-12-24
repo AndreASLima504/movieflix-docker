@@ -13,6 +13,25 @@ jobs:
   build-test-push:
     runs-on: ubuntu-latest
 
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/movieflix
+      DB_USER: movieflix
+      DB_PASSWORD: movieflix
+    
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: movieflix
+          POSTGRES_USER: movieflix
+          POSTGRES_PASSWORD: movieflix
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U movieflix -d movieflix"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
