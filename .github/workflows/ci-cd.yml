@@ -1,0 +1,93 @@
+
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  IMAGEM: ${{ secrets.DOCKERHUB_USER }}/movieflix
+
+jobs:
+  build-test-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Testes (JUnit)
+        run: mvn -B verify
+
+      - name: Build da imagem
+        run: |
+          docker build \
+            -t $IMAGEM:${{ github.sha }} \
+            -t $IMAGEM:latest .
+
+      # Prepara uma rede para aplicação e banco
+      - name: Preparar ambiente de smoke test
+        run: |
+          docker network create movieflix-ci
+
+          docker run -d \
+            --name db \
+            --network movieflix-ci \
+            --network-alias db \
+            -e POSTGRES_DB=movieflix \
+            -e POSTGRES_USER=movieflix \
+            -e POSTGRES_PASSWORD=movieflix \
+            postgres:16
+
+          for i in $(seq 1 30); do
+            if docker exec db pg_isready -U movieflix -d movieflix; then
+              break
+            fi
+            sleep 2
+          done
+
+          docker exec db pg_isready -U movieflix -d movieflix
+
+      # Testes
+      - name: Smoke test
+        run: |
+          docker run -d \
+            --name app \
+            --network movieflix-ci \
+            -p 8080:8080 \
+            -e DB_URL=jdbc:postgresql://db:5432/movieflix \
+            -e DB_USER=movieflix \
+            -e DB_PASSWORD=movieflix \
+            $IMAGEM:${{ github.sha }}
+
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/actuator/health; then
+              echo "Aplicação iniciou corretamente!"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs app
+          exit 1
+
+      # Autenticação
+      - name: Login no Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Publicação de tags no Dockerhub
+      - name: Push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker push --all-tags $IMAGEM
