@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ResenhaRepository extends JpaRepository<Resenha, Long> {
-    public List<Resenha> findByFilmeId(Long id);
-    public List<Resenha> findByUsuarioId(Long id);
+    public List<Resenha> findByFilme_Id(Long id);
+    public List<Resenha> findByUsuario_Id(Long id);
 }

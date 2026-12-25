@@ -1,5 +1,6 @@
 package com.ada.movieflix.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -16,15 +17,21 @@ public class Usuario {
     @Column(name = "nome")
     private String nome;
 
+    @JsonIgnore
     @Column(name = "email")
     private String email;
 
+    @JsonIgnore
     @Column(name = "senha")
     private String senha;
 
+    @JsonIgnore
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "usuario")
     private List<Resenha> resenhas;
 
+
+    public Usuario() {
+    }
 
     public Usuario(Long id, String nome, String email, String senha, List<Resenha> resenhas) {
         this.id = id;

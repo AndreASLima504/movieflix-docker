@@ -20,7 +20,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public Usuario logar(LoginDTO dto) {
+    public Usuario logar(@RequestBody LoginDTO dto) {
         return repo.findByEmailAndSenha(dto.email(), dto.senha());
     }
 

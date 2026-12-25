@@ -1,7 +1,10 @@
 package com.ada.movieflix.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Table(name = "resenha")
@@ -16,8 +19,10 @@ public class Resenha {
     @Column(name = "descricao")
     private String descricao;
 
+    @DecimalMin("0.0")
+    @DecimalMax("5.0")
     @Column(name = "nota")
-    private double nota;
+    private BigDecimal nota;
 
     @Column(name = "data")
     private LocalDate data;
@@ -29,6 +34,11 @@ public class Resenha {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+
+
+    public Resenha() {
+    }
 
     public Long getId() {
         return id;
@@ -46,11 +56,11 @@ public class Resenha {
         this.descricao = descricao;
     }
 
-    public double getNota() {
+    public BigDecimal getNota() {
         return nota;
     }
 
-    public void setNota(double nota) {
+    public void setNota(BigDecimal nota) {
         this.nota = nota;
     }
 
@@ -78,7 +88,7 @@ public class Resenha {
         this.usuario = usuario;
     }
 
-    public Resenha(Long id, String descricao, double nota, LocalDate data, Filme filme, Usuario usuario) {
+    public Resenha(Long id, String descricao, BigDecimal nota, LocalDate data, Filme filme, Usuario usuario) {
         this.id = id;
         this.descricao = descricao;
         this.nota = nota;
